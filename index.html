@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>马原千题闯关 · 马克思主义基本原理期末复习舱</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btn-go-home" role="button" tabindex="0">
+        <div class="brand-badge">马</div>
+        <div class="brand-text">
+          <span class="brand-title">马原千题闯关</span>
+          <span class="brand-sub">2023版教材 × 2026考纲 · 1000题</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主导航">
+        <button class="nav-tab active" data-view="home">总览</button>
+        <button class="nav-tab" data-view="random">随机闯关</button>
+        <button class="nav-tab" data-view="chapters">章节闯关</button>
+        <button class="nav-tab" data-view="mistakes">
+          错题重做 <span class="tab-pill" id="nav-mistake-count">0</span>
+        </button>
+        <button class="nav-tab" data-view="flashcards">背诵卡片</button>
+        <button class="nav-tab" data-view="exam-setup">模拟考试</button>
+        <button class="nav-tab" data-view="bank">题库检索</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-theme-toggle" title="切换深色/浅色模式" aria-label="切换主题">
+          <span id="theme-icon">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== 视图1：首页总览 ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-left">
+          <div class="hero-eyebrow">期末闭卷备考助手</div>
+          <h1 class="hero-title">《马克思主义基本原理》<br />千题闯关复习舱</h1>
+          <p class="hero-desc">
+            紧扣 2023 年版教材与 2026 年 10 月考试大纲，精选 1000 道零重复单项选择题。支持随机极限闯关、分章专题通关与智能错题消灭，进度自动保存于本地浏览器。
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" id="hero-start-random">⚡ 随机闯关</button>
+            <button class="btn btn-secondary btn-lg" id="hero-start-chapters">📚 章节闯关</button>
+            <button class="btn btn-outline btn-lg" id="hero-start-flashcards">🎴 主观题背诵卡</button>
+            <button class="btn btn-outline btn-lg" id="hero-start-exam">📝 全真模拟考</button>
+            <button class="btn btn-outline btn-lg" id="hero-start-mistakes">🔥 错题本 (<span id="hero-mistake-num">0</span>)</button>
+          </div>
+        </div>
+        <div class="hero-ring-wrap">
+          <div class="progress-ring-box">
+            <svg class="progress-ring" viewBox="0 0 140 140">
+              <circle class="ring-bg" cx="70" cy="70" r="58"></circle>
+              <circle class="ring-fg" id="home-ring-fg" cx="70" cy="70" r="58"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct" id="home-mastery-pct">0%</div>
+              <div class="ring-label">全书已刷进度</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 核心统计卡片 -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">已刷题数 / 总题数</div>
+          <div class="stat-value"><span id="stat-done">0</span> <small>/ 1000</small></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">累计正确率</div>
+          <div class="stat-value accent-green" id="stat-accuracy">--%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">待消灭错题</div>
+          <div class="stat-value accent-red" id="stat-mistakes">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">最高连胜纪录</div>
+          <div class="stat-value accent-gold" id="stat-best-streak">0 题</div>
+        </div>
+      </div>
+
+      <!-- 五大核心备考模块 -->
+      <div class="section-header">
+        <h2>五大核心备考模块</h2>
+      </div>
+      <div class="mode-grid">
+        <article class="mode-card" data-goto="random">
+          <div class="mode-icon mode-red">⚡</div>
+          <h3>随机闯关</h3>
+          <p>自定义 10/20/30/50 题；可选“3命极限闯关”带连击计分与星级评定，强化客观题手感。</p>
+          <span class="mode-link">进入随机闯关 →</span>
+        </article>
+        <article class="mode-card" data-goto="chapters">
+          <div class="mode-icon mode-blue">🗺️</div>
+          <h3>章节闯关</h3>
+          <p>8 大章节细分为 26 个考纲专题关卡，逐关点亮星级徽章，支持顺序刷题、乱序挑战与背题速记。</p>
+          <span class="mode-link">进入章节地图 →</span>
+        </article>
+        <article class="mode-card" data-goto="mistakes">
+          <div class="mode-icon mode-amber">🔥</div>
+          <h3>错题重做</h3>
+          <p>自动收录所有错题并统计出错频次，支持按章筛选、答对自动移出或手动标记已掌握。</p>
+          <span class="mode-link">打开错题本 →</span>
+        </article>
+        <article class="mode-card" data-goto="flashcards">
+          <div class="mode-icon mode-green">🎴</div>
+          <h3>简答 / 材料背诵卡片</h3>
+          <p>精编 28 张大纲一级知识点与随堂调研热点翻卡，带关键词提示、三档自评调度与考前列表速览。</p>
+          <span class="mode-link">开始翻卡背诵 (<span id="home-fc-mastered">0/28</span>) →</span>
+        </article>
+        <article class="mode-card" data-goto="exam-setup">
+          <div class="mode-icon mode-purple">📝</div>
+          <h3>倒计时全真模拟考</h3>
+          <p>严格还原 2026 考纲 100 分闭卷结构（单选20+简答20+材料40+调研20），自动组卷、客观秒判、主观采分自评。</p>
+          <span class="mode-link">进入仿真考场 →</span>
+        </article>
+      </div>
+
+      <!-- 各章掌握度总览 -->
+      <div class="section-header">
+        <h2>各章复习进度</h2>
+        <div class="header-tools">
+          <button class="btn btn-sm btn-ghost" id="btn-export-progress">导出进度</button>
+          <button class="btn btn-sm btn-ghost" id="btn-import-progress">导入进度</button>
+          <input type="file" id="import-file-input" accept=".json" hidden />
+          <button class="btn btn-sm btn-ghost danger-text" id="btn-reset-progress">清空记录</button>
+        </div>
+      </div>
+      <div class="chapter-progress-list" id="home-chapter-bars"></div>
+    </section>
+
+    <!-- ==================== 视图2：随机闯关配置 ==================== -->
+    <section id="view-random" class="view">
+      <div class="page-head">
+        <h1>⚡ 随机闯关</h1>
+        <p>自由定制抽取范围、题量与挑战规则，系统实时洗牌生成不重复闯关试卷。</p>
+      </div>
+
+      <div class="config-card">
+        <div class="config-group">
+          <label class="config-label">1. 选择闯关玩法</label>
+          <div class="choice-pills" id="cfg-playstyle">
+            <button class="pill active" data-val="challenge">
+              <strong>❤️ 极限闯关模式</strong>
+              <small>3 颗生命值 · 连击计分 · 通关评星</small>
+            </button>
+            <button class="pill" data-val="practice">
+              <strong>📖 标准自由练习</strong>
+              <small>无限容错 · 随时看解析 · 轻松提分</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <label class="config-label">2. 每关题量</label>
+          <div class="chip-row" id="cfg-count">
+            <button class="chip" data-val="10">10 题（速刷）</button>
+            <button class="chip active" data-val="20">20 题（标准一关）</button>
+            <button class="chip" data-val="30">30 题（进阶）</button>
+            <button class="chip" data-val="50">50 题（高强）</button>
+            <button class="chip" data-val="100">100 题（百题拉练）</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <label class="config-label">3. 抽题范围</label>
+          <div class="chip-row" id="cfg-scope">
+            <button class="chip active" data-val="all">全书 1000 题随机</button>
+            <button class="chip" data-val="unseen">优先未做新题</button>
+            <button class="chip" data-val="starred">仅收藏星标题</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <label class="config-label">4. 指定章节（默认全选）</label>
+          <div class="chapter-filter-grid" id="cfg-chapters"></div>
+        </div>
+
+        <div class="config-footer">
+          <div class="config-summary" id="random-pool-info">当前题池可用：1000 题</div>
+          <button class="btn btn-primary btn-lg" id="btn-launch-random">开始随机闯关 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图3：章节闯关地图 ==================== -->
+    <section id="view-chapters" class="view">
+      <div class="page-head">
+        <h1>🗺️ 章节闯关地图</h1>
+        <p>8 大章节共 26 个大纲专题关卡，完成每关正确率 ≥ 60% 即通关，≥ 85% 获两星，100% 获满星！</p>
+      </div>
+      <div class="chapter-map" id="chapter-map-container"></div>
+    </section>
+
+    <!-- ==================== 视图4：错题重做 ==================== -->
+    <section id="view-mistakes" class="view">
+      <div class="page-head">
+        <h1>🔥 错题本与错题重做</h1>
+        <p>每一次答错都会自动沉淀到这里。反复重做并清空错题本，是闭卷高分的最短路径。</p>
+      </div>
+
+      <div class="mistakes-toolbar">
+        <div class="toolbar-left">
+          <select id="mistake-chapter-filter" class="select-input">
+            <option value="all">全部章节</option>
+          </select>
+          <select id="mistake-sort" class="select-input">
+            <option value="wrongDesc">按出错次数从高到低</option>
+            <option value="recent">按最近出错时间</option>
+            <option value="idAsc">按题号顺序</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="chk-auto-remove-mistake" checked />
+            <span>重做答对后自动移出错题本</span>
+          </label>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary" id="btn-redo-filtered-mistakes">🎯 重做当前筛选错题</button>
+          <button class="btn btn-secondary" id="btn-redo-random-mistakes">🔀 随机抽 20 道错题重做</button>
+        </div>
+      </div>
+
+      <div id="mistakes-list-container" class="mistakes-list"></div>
+    </section>
+
+    <!-- ==================== 视图5：题库检索与收藏 ==================== -->
+    <section id="view-bank" class="view">
+      <div class="page-head">
+        <h1>🔎 题库检索与收藏夹</h1>
+        <p>输入关键词（如“劳动二重性”“必然王国”“人工智能”“量变”）即时检索全书 1000 题与解析。</p>
+      </div>
+
+      <div class="search-bar-card">
+        <input type="text" id="bank-search-input" class="search-input" placeholder="搜索题干、选项、考点或解析关键词..." />
+        <select id="bank-chapter-filter" class="select-input">
+          <option value="all">全部章节</option>
+        </select>
+        <label class="toggle-label">
+          <input type="checkbox" id="bank-only-starred" />
+          <span>仅看 ⭐ 收藏</span>
+        </label>
+        <span class="search-count" id="bank-result-count">共 1000 题</span>
+      </div>
+
+      <div id="bank-list" class="bank-list"></div>
+      <div class="pagination" id="bank-pagination"></div>
+    </section>
+
+    <!-- ==================== 视图6：答题闯关工作台 ==================== -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-topbar">
+        <button class="btn btn-ghost btn-sm" id="btn-exit-quiz">← 退出当前关卡</button>
+        <div class="quiz-meta">
+          <span class="quiz-mode-badge" id="quiz-mode-badge">随机闯关</span>
+          <span class="quiz-title-text" id="quiz-title-text">全书随机 20 题</span>
+        </div>
+        <div class="quiz-hud">
+          <span class="hud-item" id="hud-hearts" style="display:none;">❤️❤️❤️</span>
+          <span class="hud-item hud-streak" id="hud-streak">🔥 连胜 0</span>
+          <span class="hud-item" id="hud-timer">⏱ 00:00</span>
+          <label class="study-toggle" title="开启后直接展示答案与解析，适合考前速背">
+            <input type="checkbox" id="chk-study-mode" />
+            <span>背题</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 顶部线性进度条 -->
+      <div class="quiz-progress-track">
+        <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+      </div>
+
+      <div class="quiz-layout">
+        <!-- 主答题卡 -->
+        <div class="quiz-card">
+          <div class="q-header">
+            <div class="q-index-wrap">
+              <span class="q-counter" id="q-counter">1 / 20</span>
+              <span class="q-id-tag" id="q-id-tag">#001</span>
+              <span class="q-chapter-tag" id="q-chapter-tag">导论</span>
+            </div>
+            <div class="q-actions">
+              <button class="icon-pill" id="btn-star-q" title="收藏题目 (快捷键 S)">☆ 收藏</button>
+            </div>
+          </div>
+
+          <div class="q-stem" id="q-stem">加载中...</div>
+
+          <div class="options-list" id="q-options"></div>
+
+          <!-- 解析区 -->
+          <div class="explanation-box hidden" id="q-explanation">
+            <div class="exp-header">
+              <span class="exp-verdict" id="exp-verdict">回答正确</span>
+              <span class="exp-kp" id="exp-kp">考点：...</span>
+              <button class="btn btn-xs btn-outline hidden" id="btn-remove-mistake-inline">✓ 已掌握，移出错题本</button>
+            </div>
+            <p class="exp-body" id="exp-body"></p>
+          </div>
+
+          <!-- 底部操作栏 -->
+          <div class="quiz-footer">
+            <button class="btn btn-secondary" id="btn-prev-q">← 上一题</button>
+            <div class="shortcut-hint">快捷键：A-D / 1-4 作答 · Enter 下一题 · S 收藏</div>
+            <button class="btn btn-primary" id="btn-next-q">下一题 →</button>
+          </div>
+        </div>
+
+        <!-- 右侧答题卡导航 -->
+        <aside class="quiz-sidebar">
+          <div class="sidebar-card">
+            <div class="sidebar-head">
+              <h3>答题卡</h3>
+              <span id="sidebar-stats">对 0 · 错 0</span>
+            </div>
+            <div class="sheet-grid" id="quiz-sheet-grid"></div>
+            <button class="btn btn-outline btn-full" id="btn-finish-quiz">提前交卷并结算</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 视图7：闯关结算报告 ==================== -->
+    <section id="view-result" class="view">
+      <div class="result-card">
+        <div class="result-badge" id="result-badge">🏆</div>
+        <h1 class="result-heading" id="result-heading">闯关成功！</h1>
+        <div class="result-stars" id="result-stars">★★★</div>
+        <p class="result-sub" id="result-sub">本关表现出色，继续保持节奏！</p>
+
+        <div class="result-metrics">
+          <div class="metric-box">
+            <div class="metric-val" id="res-accuracy">100%</div>
+            <div class="metric-lbl">正确率</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="res-correct">20 / 20</div>
+            <div class="metric-lbl">答对题数</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="res-streak">20</div>
+            <div class="metric-lbl">本关最高连胜</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="res-time">02:15</div>
+            <div class="metric-lbl">用时</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary btn-lg hidden" id="btn-res-redo-wrong">🔥 立即重做本关错题 (<span id="res-wrong-cnt">0</span>)</button>
+          <button class="btn btn-secondary btn-lg" id="btn-res-retry">🔁 再来一关</button>
+          <button class="btn btn-outline btn-lg" id="btn-res-home">🏠 返回总览</button>
+        </div>
+
+        <!-- 本关错题速览 -->
+        <div class="result-review hidden" id="result-wrong-review">
+          <h3>本关错题复盘</h3>
+          <div id="result-wrong-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图8：简答/材料分析背诵卡片 ==================== -->
+    <section id="view-flashcards" class="view">
+      <div class="page-head">
+        <h1>🎴 简答 / 材料分析背诵卡片</h1>
+        <p>覆盖 2026 考试大纲全部一级知识点与高频热点专题。先看题回想关键词，再翻卡核对采分点并自评掌握度。</p>
+      </div>
+
+      <div class="fc-stats-bar">
+        <div class="fc-stat-item"><span class="dot dot-green"></span>已背熟：<strong id="fc-cnt-known">0</strong></div>
+        <div class="fc-stat-item"><span class="dot dot-amber"></span>有点模糊：<strong id="fc-cnt-fuzzy">0</strong></div>
+        <div class="fc-stat-item"><span class="dot dot-red"></span>待背诵：<strong id="fc-cnt-todo">28</strong></div>
+        <div class="fc-bar-wrap">
+          <div class="bar-track"><div class="bar-fill" id="fc-progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="mistakes-toolbar">
+        <div class="toolbar-left">
+          <select id="fc-chapter-filter" class="select-input">
+            <option value="all">全部章节</option>
+          </select>
+          <select id="fc-type-filter" class="select-input">
+            <option value="all">全部题型</option>
+            <option value="简答必背">简答必背</option>
+            <option value="材料分析">材料分析</option>
+            <option value="热点调研">热点调研</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="fc-only-unmastered" />
+            <span>仅看未背熟</span>
+          </label>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-sm btn-outline" id="btn-fc-shuffle">🔀 乱序洗牌</button>
+          <button class="btn btn-sm btn-secondary" id="btn-fc-toggle-layout">📋 切换列表速览</button>
+        </div>
+      </div>
+
+      <!-- 翻卡舞台 -->
+      <div id="fc-stage-wrap">
+        <div id="fc-empty-state" class="empty-state hidden">
+          <div class="empty-emoji">🎓</div>
+          <h3>当前筛选条件下暂无卡片</h3>
+          <p>请切换其他章节、题型，或取消“仅看未背熟”筛选。</p>
+        </div>
+        <div class="fc-card-shell" id="fc-card-shell">
+          <div class="fc-card-top">
+            <div class="mistake-tags">
+              <span class="tag tag-blue" id="fc-card-ch">导论</span>
+              <span class="tag tag-red" id="fc-card-type">简答必背</span>
+              <span class="tag" id="fc-card-page">P2-P4</span>
+              <span class="tag" id="fc-card-status">待背诵</span>
+            </div>
+            <span class="q-counter" id="fc-counter">1 / 28</span>
+          </div>
+
+          <h2 class="fc-question" id="fc-question">加载中...</h2>
+
+          <div class="fc-hint-area">
+            <button class="btn btn-xs btn-ghost" id="btn-fc-show-hint">💡 显示记忆关键词提示</button>
+            <div class="fc-hint-text hidden" id="fc-hint-text"></div>
+          </div>
+
+          <!-- 答案揭晓区 -->
+          <div class="fc-answer-panel hidden" id="fc-answer-panel">
+            <div class="fc-answer-label">标准背诵要点与采分框架</div>
+            <div class="fc-answer-lines" id="fc-answer-lines"></div>
+            <div class="fc-tip-box" id="fc-tip-box"></div>
+          </div>
+
+          <div class="fc-flip-action">
+            <button class="btn btn-primary btn-lg" id="btn-fc-flip">🔄 翻转查看答案（快捷键 Space）</button>
+          </div>
+
+          <div class="fc-rate-bar hidden" id="fc-rate-bar">
+            <span class="fc-rate-title">自评掌握度（点击自动切下一张）：</span>
+            <div class="fc-rate-btns">
+              <button class="btn btn-rate rate-hard" data-rate="hard">🔴 没记住（稍后重背）</button>
+              <button class="btn btn-rate rate-fuzzy" data-rate="fuzzy">🟡 有点模糊</button>
+              <button class="btn btn-rate rate-known" data-rate="known">🟢 已背熟</button>
+            </div>
+          </div>
+
+          <div class="quiz-footer" style="margin-top:16px;">
+            <button class="btn btn-secondary" id="btn-fc-prev">← 上一张</button>
+            <div class="shortcut-hint">快捷键：Space 翻卡 · ←/→ 切卡 · 1/2/3 自评</div>
+            <button class="btn btn-primary" id="btn-fc-next">下一张 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 列表速览区 -->
+      <div id="fc-list-wrap" class="hidden">
+        <div style="margin-bottom:12px; display:flex; gap:8px;">
+          <button class="btn btn-sm btn-outline" id="btn-fc-expand-all">全部展开答案</button>
+          <button class="btn btn-sm btn-outline" id="btn-fc-collapse-all">全部收起答案</button>
+        </div>
+        <div id="fc-list-container" class="mistakes-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图9：模拟考试组卷大厅 ==================== -->
+    <section id="view-exam-setup" class="view">
+      <div class="page-head">
+        <h1>📝 全真模拟考试 · 倒计时智能组卷</h1>
+        <p>严格依据 2026 年 10 月《马克思主义基本原理》闭卷考试大纲自动抽题组卷。考试期间隐藏答案，交卷后客观题秒判、主观题按采分点自评出分。</p>
+      </div>
+
+      <div class="config-card">
+        <div class="config-group">
+          <label class="config-label">1. 选择组卷模式</label>
+          <div class="choice-pills" id="exam-type-pills">
+            <button class="pill active" data-val="full">
+              <strong>🏆 全真闭卷综合卷（满分 100 分）</strong>
+              <small>单选 20 题(20分) + 简答 2 题(20分) + 材料分析 2 题(40分) + 随堂调研 1 题(20分)</small>
+            </button>
+            <button class="pill" data-val="objective">
+              <strong>⚡ 客观题限时冲刺卷（满分 100 分）</strong>
+              <small>全书按章节权重随机抽取 50 道单选（2分/题），交卷全自动秒判出分</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <label class="config-label">2. 考试倒计时设置</label>
+          <div class="chip-row" id="exam-duration-chips">
+            <button class="chip" data-val="30">30 分钟（速测）</button>
+            <button class="chip" data-val="60">60 分钟（半场）</button>
+            <button class="chip" data-val="90">90 分钟（标准）</button>
+            <button class="chip active" data-val="120">120 分钟（期末全真）</button>
+          </div>
+        </div>
+
+        <div class="exam-blueprint" id="exam-blueprint-box"></div>
+
+        <div class="config-footer">
+          <div class="config-summary">每次点击将从 1000 道单选与精编主观题库中重新随机组卷</div>
+          <button class="btn btn-primary btn-lg" id="btn-start-exam">⏱ 生成新试卷并开始计时 →</button>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top:28px;">
+        <h2>历次模拟考试成绩记录</h2>
+      </div>
+      <div id="exam-history-list" class="mistakes-list"></div>
+    </section>
+
+    <!-- ==================== 视图10：全真倒计时考场 ==================== -->
+    <section id="view-exam-run" class="view">
+      <div class="exam-sticky-bar">
+        <div class="exam-bar-left">
+          <button class="btn btn-ghost btn-sm" id="btn-abort-exam">← 放弃考试</button>
+          <strong id="exam-run-title">全真闭卷综合卷</strong>
+        </div>
+        <div class="exam-bar-center">
+          <div class="exam-countdown" id="exam-countdown">⏱ 120:00</div>
+        </div>
+        <div class="exam-bar-right">
+          <span class="exam-done-meta" id="exam-done-meta">已作答 0 / 25</span>
+          <button class="btn btn-primary btn-sm" id="btn-submit-exam">交卷并批改</button>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <div id="exam-paper-body" class="exam-paper-body"></div>
+
+        <aside class="quiz-sidebar">
+          <div class="sidebar-card">
+            <div class="sidebar-head">
+              <h3>全卷答题卡</h3>
+              <span id="exam-sheet-legend">🚩 标旗可复查</span>
+            </div>
+            <div id="exam-sheet-sections" class="exam-sheet-sections"></div>
+            <button class="btn btn-primary btn-full" id="btn-submit-exam-side">确认交卷</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 视图11：交卷批改与主观题自评 ==================== -->
+    <section id="view-exam-grade" class="view">
+      <div class="result-card" style="max-width:960px; text-align:left;">
+        <div class="grade-summary-top">
+          <div>
+            <span class="quiz-mode-badge" id="grade-exam-type">全真闭卷综合卷</span>
+            <h1 style="margin:6px 0 4px; font-size:24px;" id="grade-headline">考试已交卷 · 成绩核算</h1>
+            <p style="margin:0; color:var(--text-muted); font-size:14px;" id="grade-sub">客观题已自动批改并同步错题本，请对照下方采分细则完成主观题自评。</p>
+          </div>
+          <div class="grade-score-box">
+            <div class="grade-total-score" id="grade-total-score">0</div>
+            <div class="grade-total-sub">/ 100 分 · <span id="grade-rank">待自评</span></div>
+          </div>
+        </div>
+
+        <div class="result-metrics" style="margin-top:18px;">
+          <div class="metric-box">
+            <div class="metric-val" id="grade-obj-score">0 / 20</div>
+            <div class="metric-lbl">客观题得分</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="grade-subj-score">0 / 80</div>
+            <div class="metric-lbl">主观题自评</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="grade-obj-wrong">0 题</div>
+            <div class="metric-lbl">单选错题(已入库)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="grade-used-time">00:00</div>
+            <div class="metric-lbl">考试用时</div>
+          </div>
+        </div>
+
+        <div id="grade-subjective-section"></div>
+        <div id="grade-objective-review" style="margin-top:24px;"></div>
+
+        <div class="result-actions" style="margin-top:26px; padding-top:18px; border-top:1px solid var(--border);">
+          <button class="btn btn-primary btn-lg" id="btn-save-exam-grade">💾 确认最终成绩并归档</button>
+          <button class="btn btn-secondary btn-lg" id="btn-exam-again">🔁 再组一套新卷</button>
+          <button class="btn btn-outline btn-lg" id="btn-grade-home">🏠 返回总览</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="questions-data.js"></script>
+  <script src="study-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
